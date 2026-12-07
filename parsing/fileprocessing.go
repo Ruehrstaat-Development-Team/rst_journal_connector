@@ -4,19 +4,14 @@ import (
 	"bufio"
 	"encoding/json"
 	"os"
-	"os/user"
 	"path/filepath"
-	"regexp"
-	"runtime"
 	"sync"
 	"time"
 
 	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/logging"
 	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/parsing/events"
+	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/paths"
 )
-
-// Use backticks for the regex pattern string.
-var journalFilePattern = regexp.MustCompile(`^Journal\.\d{4}-\d{2}-\d{2}T\d{6}\.\d{2}\.log$`)
 
 const BUFFER_SIZE = 1024 * 1024 // 1MB
 const WORKER_COUNT = 3
@@ -80,7 +75,7 @@ func searchJournalFiles(folderPath string, fileChan chan<- string) int {
 	count := 0
 	for _, file := range files {
 		fileName := file.Name()
-		if journalFilePattern.MatchString(fileName) {
+		if paths.JournalFilePattern.MatchString(fileName) {
 			fileChan <- filepath.Join(folderPath, fileName)
 			count++
 		}
@@ -100,21 +95,11 @@ func worker(fileChan <-chan string, wg *sync.WaitGroup) {
 // StartProcessingAllFiles starts the worker pool, queues up the journal files for processing,
 // and waits until all files have been processed.
 func StartProcessingAllFiles() {
-	// Confirm running on Windows.
-	if runtime.GOOS != "windows" {
-		log.Println("This program is only supported on Windows")
-		return
-	}
-
-	// Get the user's home directory.
-	currentUser, err := user.Current()
+	folderPath, err := paths.DefaultJournalDir()
 	if err != nil {
-		log.Println("Error getting user's home directory:", err)
+		log.Println("Error finding the journal folder:", err)
 		return
 	}
-
-	// Construct the folder path.
-	folderPath := filepath.Join(currentUser.HomeDir, "Saved Games", "Frontier Developments", "Elite Dangerous")
 
 	// Start a timer to measure the processing time.
 	start := time.Now()
