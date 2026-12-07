@@ -79,6 +79,39 @@ type CarrierLocationEvent struct {
 	BodyID        int    `json:"BodyID"`
 }
 
+// CarrierFinance is written when the owner opens the finance tab of carrier management.
+type CarrierFinanceEvent struct {
+	Base
+	CarrierType      string `json:"CarrierType"`
+	CarrierID        int64  `json:"CarrierID"`
+	CarrierBalance   int64  `json:"CarrierBalance"`
+	ReserveBalance   int64  `json:"ReserveBalance"`
+	AvailableBalance int64  `json:"AvailableBalance"`
+	ReservePercent   int    `json:"ReservePercent"`
+}
+
+// CarrierBankTransfer is written when the owner moves credits between their own balance and
+// the carrier's. Deposit or Withdraw is set; CarrierBalance is the carrier's balance after it.
+type CarrierBankTransferEvent struct {
+	Base
+	CarrierType    string `json:"CarrierType"`
+	CarrierID      int64  `json:"CarrierID"`
+	Deposit        int64  `json:"Deposit"`
+	Withdraw       int64  `json:"Withdraw"`
+	PlayerBalance  int64  `json:"PlayerBalance"`
+	CarrierBalance int64  `json:"CarrierBalance"`
+}
+
+// CarrierDepositFuel is written when a commander, owner or not, donates tritium to a carrier's
+// depot. Total is the depot's level afterwards.
+type CarrierDepositFuelEvent struct {
+	Base
+	CarrierType string `json:"CarrierType"`
+	CarrierID   int64  `json:"CarrierID"`
+	Amount      int    `json:"Amount"`
+	Total       int    `json:"Total"`
+}
+
 type CarrierFinance struct {
 	CarrierBalance   int64 `json:"CarrierBalance"`
 	ReserveBalance   int64 `json:"ReserveBalance"`
@@ -101,6 +134,9 @@ type (
 	CarrierNameChangeParser        = JSONParser[CarrierNameChangeEvent]
 	CarrierStatsParser             = JSONParser[CarrierStatsEvent]
 	CarrierLocationParser          = JSONParser[CarrierLocationEvent]
+	CarrierFinanceParser           = JSONParser[CarrierFinanceEvent]
+	CarrierBankTransferParser      = JSONParser[CarrierBankTransferEvent]
+	CarrierDepositFuelParser       = JSONParser[CarrierDepositFuelEvent]
 )
 
 // CarrierSpaceUsage is the carrier's hold in tonnes: Cargo is everything stored, whether

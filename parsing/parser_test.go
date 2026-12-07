@@ -30,8 +30,21 @@ func TestParseCarrierEvents(t *testing.T) {
 		},
 		`{"timestamp":"2026-12-07T10:00:00Z","event":"CarrierStats","CarrierType":"FleetCarrier","CarrierID":3700005632,"Callsign":"XFF-ABC","Name":"RUEHRSTAAT","DockingAccess":"all","FuelLevel":292,"SpaceUsage":{"TotalCapacity":25000,"Crew":6370,"Cargo":8192,"CargoSpaceReserved":0,"ShipPacks":0,"ModulePacks":456,"FreeSpace":9982},"Finance":{"CarrierBalance":2000000000,"ReserveBalance":1000},"Crew":[{"CrewRole":"Refuel","Activated":true,"Enabled":true,"CrewName":"A"}]}`: func(e events.Event) bool {
 			stats, ok := e.(events.CarrierStatsEvent)
-			return ok && stats.Finance.CarrierBalance == 2000000000 && len(stats.Crew) == 1 && stats.Crew[0].Activated &&
+			return ok && stats.Finance.CarrierBalance == 2000000000 && stats.Finance.ReserveBalance == 1000 && stats.FuelLevel == 292 && len(stats.Crew) == 1 && stats.Crew[0].Activated &&
 				stats.SpaceUsage.Cargo == 8192 && stats.SpaceUsage.TotalCapacity == 25000
+		},
+		`{ "timestamp":"2026-12-07T10:00:00Z", "event":"CarrierFinance", "CarrierID":3700005632, "TaxRate":0, "CarrierBalance":28968833, "ReserveBalance":1000000, "AvailableBalance":27968833, "ReservePercent":5 }`: func(e events.Event) bool {
+			finance, ok := e.(events.CarrierFinanceEvent)
+			return ok && finance.CarrierID == 3700005632 && finance.CarrierBalance == 28968833 && finance.ReserveBalance == 1000000 && finance.AvailableBalance == 27968833 && finance.ReservePercent == 5
+		},
+		// From the commander's journal.
+		`{ "timestamp":"2026-10-21T19:58:07Z", "event":"CarrierBankTransfer", "CarrierID":3706017536, "CarrierType":"FleetCarrier", "Deposit":685100000, "PlayerBalance":472831358, "CarrierBalance":608308193 }`: func(e events.Event) bool {
+			transfer, ok := e.(events.CarrierBankTransferEvent)
+			return ok && transfer.CarrierID == 3706017536 && transfer.Deposit == 685100000 && transfer.Withdraw == 0 && transfer.CarrierBalance == 608308193
+		},
+		`{ "timestamp":"2026-04-06T20:02:00Z", "event":"CarrierDepositFuel", "CarrierID":3700821248, "Amount":846, "Total":1000 }`: func(e events.Event) bool {
+			fuel, ok := e.(events.CarrierDepositFuelEvent)
+			return ok && fuel.CarrierID == 3700821248 && fuel.Amount == 846 && fuel.Total == 1000
 		},
 		`{"timestamp":"2026-12-07T16:51:00Z","event":"CarrierLocation","CarrierType":"FleetCarrier","CarrierID":3706017536,"StarSystem":"Sowiio","SystemAddress":1458376217306,"BodyID":8}`: func(e events.Event) bool {
 			location, ok := e.(events.CarrierLocationEvent)
