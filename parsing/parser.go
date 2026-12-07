@@ -28,6 +28,16 @@ var parsers = map[string]Parser[events.Event]{
 	"CarrierCrewServices":      events.CarrierCrewServicesParser{},
 	"CarrierNameChange":        events.CarrierNameChangeParser{},
 	"CarrierStats":             events.CarrierStatsParser{},
+	"CarrierLocation":          events.CarrierLocationParser{},
+	"Location":                 events.LocationParser{},
+	"Market":                   events.MarketParser{},
+	"MarketBuy":                events.MarketBuyParser{},
+	"MarketSell":               events.MarketSellParser{},
+	"Cargo":                    events.CargoParser{},
+	"CargoTransfer":            events.CargoTransferParser{},
+
+	"ColonisationConstructionDepot": events.ColonisationConstructionDepotParser{},
+	"ColonisationContribution":      events.ColonisationContributionParser{},
 	// more parsers...
 }
 

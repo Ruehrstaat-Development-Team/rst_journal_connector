@@ -63,8 +63,20 @@ type CarrierStatsEvent struct {
 	JumpRangeCurr       float64            `json:"JumpRangeCurr"`
 	JumpRangeMax        float64            `json:"JumpRangeMax"`
 	PendingDecommission bool               `json:"PendingDecommission"`
+	SpaceUsage          CarrierSpaceUsage  `json:"SpaceUsage"`
 	Finance             CarrierFinance     `json:"Finance"`
 	Crew                []CarrierCrewEntry `json:"Crew"`
+}
+
+// CarrierLocation is written at login for the commander's own carrier and their squadron's
+// carrier, wherever the commander is.
+type CarrierLocationEvent struct {
+	Base
+	CarrierType   string `json:"CarrierType"` // FleetCarrier or SquadronCarrier
+	CarrierID     int64  `json:"CarrierID"`
+	StarSystem    string `json:"StarSystem"`
+	SystemAddress int64  `json:"SystemAddress"`
+	BodyID        int    `json:"BodyID"`
 }
 
 type CarrierFinance struct {
@@ -88,4 +100,17 @@ type (
 	CarrierCrewServicesParser      = JSONParser[CarrierCrewServicesEvent]
 	CarrierNameChangeParser        = JSONParser[CarrierNameChangeEvent]
 	CarrierStatsParser             = JSONParser[CarrierStatsEvent]
+	CarrierLocationParser          = JSONParser[CarrierLocationEvent]
 )
+
+// CarrierSpaceUsage is the carrier's hold in tonnes: Cargo is everything stored, whether
+// listed on the market or not.
+type CarrierSpaceUsage struct {
+	TotalCapacity      int64 `json:"TotalCapacity"`
+	Crew               int64 `json:"Crew"`
+	Cargo              int64 `json:"Cargo"`
+	CargoSpaceReserved int64 `json:"CargoSpaceReserved"`
+	ShipPacks          int64 `json:"ShipPacks"`
+	ModulePacks        int64 `json:"ModulePacks"`
+	FreeSpace          int64 `json:"FreeSpace"`
+}

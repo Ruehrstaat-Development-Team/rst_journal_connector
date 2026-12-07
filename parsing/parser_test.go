@@ -28,10 +28,54 @@ func TestParseCarrierEvents(t *testing.T) {
 			name, ok := e.(events.CarrierNameChangeEvent)
 			return ok && name.Callsign == "XFF-ABC" && name.Name == "RUEHRSTAAT"
 		},
-		`{"timestamp":"2026-12-07T10:00:00Z","event":"CarrierStats","CarrierType":"FleetCarrier","CarrierID":3700005632,"Callsign":"XFF-ABC","Name":"RUEHRSTAAT","DockingAccess":"all","FuelLevel":292,"Finance":{"CarrierBalance":2000000000,"ReserveBalance":1000},"Crew":[{"CrewRole":"Refuel","Activated":true,"Enabled":true,"CrewName":"A"}]}`: func(e events.Event) bool {
+		`{"timestamp":"2026-12-07T10:00:00Z","event":"CarrierStats","CarrierType":"FleetCarrier","CarrierID":3700005632,"Callsign":"XFF-ABC","Name":"RUEHRSTAAT","DockingAccess":"all","FuelLevel":292,"SpaceUsage":{"TotalCapacity":25000,"Crew":6370,"Cargo":8192,"CargoSpaceReserved":0,"ShipPacks":0,"ModulePacks":456,"FreeSpace":9982},"Finance":{"CarrierBalance":2000000000,"ReserveBalance":1000},"Crew":[{"CrewRole":"Refuel","Activated":true,"Enabled":true,"CrewName":"A"}]}`: func(e events.Event) bool {
 			stats, ok := e.(events.CarrierStatsEvent)
-			return ok && stats.Finance.CarrierBalance == 2000000000 && len(stats.Crew) == 1 && stats.Crew[0].Activated
+			return ok && stats.Finance.CarrierBalance == 2000000000 && len(stats.Crew) == 1 && stats.Crew[0].Activated &&
+				stats.SpaceUsage.Cargo == 8192 && stats.SpaceUsage.TotalCapacity == 25000
 		},
+		`{"timestamp":"2026-12-07T16:51:00Z","event":"CarrierLocation","CarrierType":"FleetCarrier","CarrierID":3706017536,"StarSystem":"Sowiio","SystemAddress":1458376217306,"BodyID":8}`: func(e events.Event) bool {
+			location, ok := e.(events.CarrierLocationEvent)
+			return ok && location.CarrierID == 3706017536 && location.StarSystem == "Sowiio" && location.CarrierType == "FleetCarrier"
+		},
+		`{"timestamp":"2026-12-07T16:51:22Z","event":"Location","Docked":true,"StationName":"RRST","StationType":"FleetCarrier","MarketID":3700821248,"StationServices":["dock","commodities"],"StarSystem":"Synuefe FR-L c24-27","SystemAddress":1,"Body":"Synuefe FR-L c24-27 1 a","BodyID":10,"BodyType":"Planet"}`: func(e events.Event) bool {
+			location, ok := e.(events.LocationEvent)
+			return ok && location.Docked && location.MarketID == 3700821248 && location.Body == "Synuefe FR-L c24-27 1 a" && len(location.StationServices) == 2
+		},
+		`{ "timestamp":"2026-12-07T17:02:23Z", "event":"Market", "MarketID":3706017536, "StationName":"J9L-T5W", "StationType":"FleetCarrier", "CarrierDockingAccess":"friends", "StarSystem":"Sowiio" }`: func(e events.Event) bool {
+			market, ok := e.(events.MarketEvent)
+			return ok && market.MarketID == 3706017536 && market.StationType == "FleetCarrier" && market.CarrierDockingAccess == "friends" && market.Items == nil
+		},
+		`{ "timestamp":"2026-04-15T19:40:00Z", "event":"MarketBuy", "MarketID":3706017536, "Type":"steel", "Type_Localised":"Steel", "Count":720, "BuyPrice":4179, "TotalCost":3008880 }`: func(e events.Event) bool {
+			buy, ok := e.(events.MarketBuyEvent)
+			return ok && buy.Type == "steel" && buy.Count == 720 && buy.MarketID == 3706017536
+		},
+		`{ "timestamp":"2026-04-15T19:41:00Z", "event":"MarketSell", "MarketID":3706017536, "Type":"tritium", "Count":10, "SellPrice":51294, "TotalSale":512940, "AvgPricePaid":0, "BlackMarket":true }`: func(e events.Event) bool {
+			sell, ok := e.(events.MarketSellEvent)
+			return ok && sell.Type == "tritium" && sell.Count == 10 && sell.BlackMarket
+		},
+	}
+
+	// From the commander's journal (resources shortened).
+	tests[`{ "timestamp":"2026-12-07T16:52:07Z", "event":"ColonisationConstructionDepot", "MarketID":3960461314, "ConstructionProgress":0.206666, "ConstructionComplete":false, "ConstructionFailed":false, "ResourcesRequired":[ { "Name":"$aluminium_name;", "Name_Localised":"Aluminium", "RequiredAmount":1033, "ProvidedAmount":0, "Payment":3239 }, { "Name":"$steel_name;", "Name_Localised":"Steel", "RequiredAmount":2437, "ProvidedAmount":1232, "Payment":5057 } ] }`] = func(e events.Event) bool {
+		depot, ok := e.(events.ColonisationConstructionDepotEvent)
+		return ok && depot.MarketID == 3960461314 && depot.ConstructionProgress > 0.2 && len(depot.ResourcesRequired) == 2 &&
+			depot.ResourcesRequired[1].RequiredAmount == 2437 && depot.ResourcesRequired[1].ProvidedAmount == 1232 && events.CommoditySymbol(depot.ResourcesRequired[1].Name) == "steel"
+	}
+	tests[`{ "timestamp":"2026-04-15T19:55:03Z", "event":"ColonisationContribution", "MarketID":3960461314, "Contributions":[ { "Name":"$Steel_name;", "Name_Localised":"Steel", "Amount":1232 } ] }`] = func(e events.Event) bool {
+		c, ok := e.(events.ColonisationContributionEvent)
+		return ok && c.MarketID == 3960461314 && len(c.Contributions) == 1 && c.Contributions[0].Amount == 1232
+	}
+	tests[`{ "timestamp":"2026-04-12T20:37:21Z", "event":"Cargo", "Vessel":"Ship", "Count":1232 }`] = func(e events.Event) bool {
+		c, ok := e.(events.CargoEvent)
+		return ok && c.Vessel == "Ship" && c.Count == 1232 && c.Inventory == nil
+	}
+	tests[`{ "timestamp":"2026-04-12T20:42:05Z", "event":"CargoTransfer", "Transfers":[ { "Type":"steel", "Count":1144, "Direction":"tocarrier" }, { "Type":"copper", "Count":88, "Direction":"tocarrier" } ] }`] = func(e events.Event) bool {
+		c, ok := e.(events.CargoTransferEvent)
+		return ok && len(c.Transfers) == 2 && c.Transfers[0].Type == "steel" && c.Transfers[0].Count == 1144 && c.Transfers[1].Direction == events.CargoToCarrier
+	}
+	tests[`{ "timestamp":"2026-03-31T22:56:52Z", "event":"Undocked", "StationName":"RRST", "StationType":"FleetCarrier", "MarketID":3700821248, "Taxi":false, "Multicrew":false }`] = func(e events.Event) bool {
+		u, ok := e.(events.UndockedEvent)
+		return ok && u.MarketID == 3700821248 && u.StationType == "FleetCarrier"
 	}
 
 	for line, check := range tests {
@@ -52,5 +96,13 @@ func TestParseUnknownAndInvalidLines(t *testing.T) {
 	}
 	if _, _, err := Parse([]byte("not json")); err == nil {
 		t.Fatal("expected an error for invalid JSON")
+	}
+}
+
+func TestCommoditySymbol(t *testing.T) {
+	for name, want := range map[string]string{"$steel_name;": "steel", "$CMMComposite_name;": "cmmcomposite", "tritium": "tritium", "Steel": "steel"} {
+		if got := events.CommoditySymbol(name); got != want {
+			t.Errorf("CommoditySymbol(%q) = %q, want %q", name, got, want)
+		}
 	}
 }

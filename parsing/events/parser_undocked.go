@@ -6,6 +6,8 @@ type UndockedEvent struct {
 	Event       string `json:"event"`
 	Timestamp   string `json:"timestamp"`
 	StationName string `json:"StationName"`
+	StationType string `json:"StationType"`
+	MarketID    int64  `json:"MarketID"`
 }
 
 func (e UndockedEvent) GetType() string {
