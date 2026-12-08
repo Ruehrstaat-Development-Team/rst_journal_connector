@@ -3,8 +3,8 @@ package parsing
 import (
 	"encoding/json"
 
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/logging"
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/parsing/events"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/logging"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/parsing/events"
 )
 
 var Events = make(map[events.EventMetadata]events.Event)

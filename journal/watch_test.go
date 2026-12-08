@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/parsing/events"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/parsing/events"
 )
 
 const (

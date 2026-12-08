@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/logging"
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/parsing/events"
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/paths"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/logging"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/parsing/events"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/paths"
 )
 
 const BUFFER_SIZE = 1024 * 1024 // 1MB

@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/parsing/events"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/parsing/events"
 )
 
 // MarketFile is the file the game writes the whole market to when a Market event is written.

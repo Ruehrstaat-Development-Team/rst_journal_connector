@@ -3,7 +3,7 @@ package parsing
 import (
 	"testing"
 
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/parsing/events"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/parsing/events"
 )
 
 func TestParseCarrierEvents(t *testing.T) {

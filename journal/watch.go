@@ -13,9 +13,9 @@ import (
 	"sort"
 	"time"
 
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/parsing"
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/parsing/events"
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/paths"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/parsing"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/parsing/events"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/paths"
 	"github.com/fsnotify/fsnotify"
 )
 

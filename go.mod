@@ -1,4 +1,4 @@
-module github.com/Ruehrstaat-Development-Team/rst_journal_connector
+module git.nemorit.de/Ruehrstaat/rst_journal_connector
 
 go 1.26.0
 

@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Ruehrstaat-Development-Team/rst_journal_connector/parsing/events"
+	"git.nemorit.de/Ruehrstaat/rst_journal_connector/parsing/events"
 )
 
 // CargoFile is the file the game writes the ship's whole cargo to when a Cargo event is written.
