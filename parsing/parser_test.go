@@ -91,6 +91,27 @@ func TestParseCarrierEvents(t *testing.T) {
 		return ok && u.MarketID == 3700821248 && u.StationType == "FleetCarrier"
 	}
 
+	// From the commander's journal: the Lhou Mans goal on 2026-05-18.
+	tests[`{ "timestamp":"2026-05-18T21:27:37Z", "event":"CommunityGoal", "CurrentGoals":[ { "CGID":848, "Title":"Lhou Mans Starport Repairs Initiative", "SystemName":"Lhou Mans", "MarketName":"Ryman Enterprise", "Expiry":"2026-05-21T07:00:00Z", "IsComplete":false, "CurrentTotal":169061810, "PlayerContribution":1033, "NumContributors":23287, "TopTier":{ "Name":"Tier 5", "Bonus":"" }, "TopRankSize":10, "PlayerInTopRank":false, "TierReached":"Tier 3", "PlayerPercentileBand":75, "Bonus":100000000 } ] }`] = func(e events.Event) bool {
+		cg, ok := e.(events.CommunityGoalEvent)
+		if !ok || len(cg.CurrentGoals) != 1 {
+			return false
+		}
+		g := cg.CurrentGoals[0]
+		return g.CGID == 848 && g.MarketName == "Ryman Enterprise" && g.SystemName == "Lhou Mans" && g.Expiry == "2026-05-21T07:00:00Z" && !g.IsComplete &&
+			g.CurrentTotal == 169061810 && g.PlayerContribution == 1033 && g.NumContributors == 23287 && g.TopTier.Name == "Tier 5" && g.TierReached == "Tier 3" &&
+			g.PlayerPercentileBand == 75 && g.Bonus == 100000000
+	}
+	tests[`{ "timestamp":"2026-05-18T18:31:18Z", "event":"CommunityGoalJoin", "CGID":848, "Name":"Lhou Mans Starport Repairs Initiative", "System":"Lhou Mans" }`] = func(e events.Event) bool {
+		j, ok := e.(events.CommunityGoalJoinEvent)
+		return ok && j.CGID == 848 && j.System == "Lhou Mans"
+	}
+	// Not in the commander's journal yet; the fields as the journal documentation lists them.
+	tests[`{ "timestamp":"2026-05-22T19:00:00Z", "event":"CommunityGoalReward", "CGID":848, "Name":"Lhou Mans Starport Repairs Initiative", "System":"Lhou Mans", "Reward":100000000 }`] = func(e events.Event) bool {
+		r, ok := e.(events.CommunityGoalRewardEvent)
+		return ok && r.CGID == 848 && r.Reward == 100000000
+	}
+
 	for line, check := range tests {
 		meta, event, err := Parse([]byte(line))
 		if err != nil {

@@ -41,6 +41,10 @@ var parsers = map[string]Parser[events.Event]{
 
 	"ColonisationConstructionDepot": events.ColonisationConstructionDepotParser{},
 	"ColonisationContribution":      events.ColonisationContributionParser{},
+
+	"CommunityGoal":       events.CommunityGoalParser{},
+	"CommunityGoalJoin":   events.CommunityGoalJoinParser{},
+	"CommunityGoalReward": events.CommunityGoalRewardParser{},
 	// more parsers...
 }
 
